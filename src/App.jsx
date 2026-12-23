@@ -6,8 +6,8 @@ import {
   RotateCcw,
   Copy,
   Download,
-  Image as ImageIcon,
   Film,
+  Github,
   Sparkles,
   Sliders,
   Eye,
@@ -1147,10 +1147,13 @@ export default function App() {
   // --- File Upload Handlers ---
   const handleFileSelect = (file) => {
     if (!file) return;
-    const isImg = file.type.startsWith('image/');
-    const isVid = file.type.startsWith('video/');
+    const nameLower = (file.name || '').toLowerCase();
+    const imgExts = ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.bmp', '.svg', '.avif', '.heic', '.heif', '.tif', '.tiff'];
+    const vidExts = ['.mp4', '.webm', '.mov', '.m4v', '.mkv', '.avi', '.ogv', '.3gp'];
+    const isImg = file.type.startsWith('image/') || imgExts.some((ext) => nameLower.endsWith(ext));
+    const isVid = file.type.startsWith('video/') || vidExts.some((ext) => nameLower.endsWith(ext));
     if (!isImg && !isVid) {
-      showToast('Please upload an image (PNG, JPG, WebP) or video (MP4, WebM, MOV).');
+      showToast('Unsupported file type. Choose any image or video.');
       return;
     }
 
@@ -1371,7 +1374,8 @@ export default function App() {
         if (e.currentTarget === e.target) setIsDragging(false);
       }}
       onDrop={handleDrop}
-      className="relative h-screen w-screen overflow-hidden bg-[#050505] text-zinc-100 font-sans select-none"
+      className="fixed inset-0 overflow-hidden bg-[#050505] text-zinc-100 font-sans select-none"
+      style={{ height: '100dvh', width: '100vw' }}
     >
       <input
         ref={fileInputRef}
@@ -1386,21 +1390,32 @@ export default function App() {
       />
 
       {/* Full-Bleed Canvas Stage */}
-      <div className="absolute inset-0 flex items-center justify-center p-3 sm:p-6 pr-20 pb-24">
+      <div className="absolute inset-0 flex items-center justify-center p-3 sm:p-6 pt-14 pr-[4.25rem] sm:pr-20 pb-24">
         <canvas
           ref={canvasRef}
           className="max-h-full max-w-full h-auto w-auto object-contain block rounded-lg"
         />
       </div>
 
+      {/* Top-Right GitHub Attribution Capsule */}
+      <a
+        href="https://github.com/arghya-io/asciicam"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="fixed top-3 right-3 z-40 flex items-center gap-1.5 rounded-full border border-white/15 bg-zinc-950/75 px-2.5 py-1 text-[10px] font-medium tracking-tight text-zinc-300 backdrop-blur-xl shadow-lg hover:border-white/30 hover:text-white transition"
+      >
+        <Github className="h-3 w-3 shrink-0" />
+        <span>Enhanced by Arghya</span>
+      </a>
+
       {/* Shutter Flash Overlay */}
       {shutterFlash && (
-        <div className="pointer-events-none absolute inset-0 z-40 bg-white/85 transition-opacity duration-150" />
+        <div className="pointer-events-none fixed inset-0 z-50 bg-white/85 transition-opacity duration-150" />
       )}
 
       {/* Drag & Drop Overlay */}
       {isDragging && !isProcessing && (
-        <div className="pointer-events-none absolute inset-4 z-40 flex items-center justify-center rounded-3xl border-2 border-dashed border-white/60 bg-black/75 backdrop-blur-md">
+        <div className="pointer-events-none fixed inset-4 z-50 flex items-center justify-center rounded-3xl border-2 border-dashed border-white/60 bg-black/75 backdrop-blur-md">
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white/10 text-white">
             <Upload className="h-7 w-7" />
           </div>
@@ -1409,7 +1424,7 @@ export default function App() {
 
       {/* Minimal Processing Progress Overlay */}
       {isProcessing && (
-        <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/75 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm">
           <div className="w-56 space-y-2.5 text-center">
             <div className="h-1 w-full overflow-hidden rounded-full bg-zinc-800">
               <div
@@ -1422,18 +1437,18 @@ export default function App() {
         </div>
       )}
 
-      {/* Top-Center Live REC Badge (Only when recording) */}
+      {/* Top-Left Live REC Badge (Only when recording) */}
       {isRecording && (
-        <div className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 rounded-full border border-rose-500/40 bg-black/75 px-3.5 py-1.5 font-mono text-xs text-rose-300 backdrop-blur-xl">
+        <div className="pointer-events-none fixed top-3 left-3 z-40 flex items-center gap-2 rounded-full border border-rose-500/40 bg-black/80 px-3 py-1 font-mono text-[11px] text-rose-300 backdrop-blur-xl">
           <span className="h-2 w-2 rounded-full bg-rose-500 animate-pulse" />
           {formatDuration(recordSeconds)}
         </div>
       )}
 
-      {/* Both Vertical Floating Menus Stacked on One Side (Right Rail) */}
-      <div className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-2.5 max-h-[calc(100vh-2rem)] overflow-y-auto py-1">
-        {/* Vertical Source Menu */}
-        <div className="flex flex-col items-center gap-1 rounded-full border border-white/10 bg-zinc-950/75 p-1.5 backdrop-blur-xl shadow-2xl">
+      {/* Both Vertical Floating Menus Stacked on the Right Side */}
+      <div className="fixed right-2.5 sm:right-4 top-1/2 -translate-y-1/2 z-40 flex flex-col items-center gap-2 max-h-[calc(100dvh-9rem)] overflow-y-auto py-1">
+        {/* Vertical Source Menu (5th & 6th buttons removed) */}
+        <div className="flex flex-col items-center gap-1 rounded-full border border-white/10 bg-zinc-950/80 p-1.5 backdrop-blur-xl shadow-2xl">
           <button
             onClick={() => fileInputRef.current?.click()}
             disabled={isProcessing}
@@ -1482,32 +1497,22 @@ export default function App() {
 
           <div className="my-0.5 h-px w-5 bg-white/10" />
 
-          {[
-            { id: 'eyes', title: 'Eyes Demo', icon: Eye },
-            { id: 'orbit', title: 'Orbit Demo', icon: Film },
-            { id: 'peaks', title: 'Photo Demo', icon: ImageIcon },
-          ].map(({ id, title, icon: Icon }) => {
-            const active = !uploadedFile && !isCameraActive && activePreset === id;
-            return (
-              <button
-                key={id}
-                onClick={() => selectPreset(id)}
-                title={title}
-                aria-label={title}
-                className={`flex h-9 w-9 items-center justify-center rounded-full transition ${
-                  active
-                    ? 'bg-white text-black shadow'
-                    : 'text-zinc-400 hover:bg-white/10 hover:text-white'
-                }`}
-              >
-                <Icon className="h-4 w-4" />
-              </button>
-            );
-          })}
+          <button
+            onClick={() => selectPreset('eyes')}
+            title="Eyes Demo"
+            aria-label="Eyes Demo"
+            className={`flex h-9 w-9 items-center justify-center rounded-full transition ${
+              !uploadedFile && !isCameraActive && activePreset === 'eyes'
+                ? 'bg-white text-black shadow'
+                : 'text-zinc-400 hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            <Eye className="h-4 w-4" />
+          </button>
         </div>
 
         {/* Vertical Utility Menu */}
-        <div className="flex flex-col items-center gap-1 rounded-full border border-white/10 bg-zinc-950/75 p-1.5 backdrop-blur-xl shadow-2xl">
+        <div className="flex flex-col items-center gap-1 rounded-full border border-white/10 bg-zinc-950/80 p-1.5 backdrop-blur-xl shadow-2xl">
           <button
             onClick={replayIntro}
             disabled={isProcessing}
@@ -1543,8 +1548,8 @@ export default function App() {
               setShowGallery((v) => !v);
               setShowSettings(false);
             }}
-            title="Captures Gallery"
-            aria-label="Captures Gallery"
+            title="Download & Captures"
+            aria-label="Download & Captures"
             className={`relative flex h-9 w-9 items-center justify-center rounded-full transition ${
               showGallery
                 ? 'bg-white text-black'
@@ -1579,7 +1584,7 @@ export default function App() {
 
       {/* Floating Settings Popover */}
       {showSettings && (
-        <div className="absolute top-1/2 -translate-y-1/2 right-[4.5rem] sm:right-[5rem] z-30 w-64 sm:w-72 max-h-[calc(100vh-5rem)] overflow-y-auto rounded-2xl border border-white/10 bg-zinc-950/90 p-4 backdrop-blur-2xl shadow-2xl space-y-4">
+        <div className="fixed top-1/2 -translate-y-1/2 right-[4.25rem] sm:right-[5rem] z-40 w-64 sm:w-72 max-h-[calc(100dvh-10rem)] overflow-y-auto rounded-2xl border border-white/10 bg-zinc-950/90 p-4 backdrop-blur-2xl shadow-2xl space-y-4">
           {/* Grid Width */}
           <div>
             <div className="flex items-center justify-between text-[11px] font-mono text-zinc-400 mb-1.5">
@@ -1689,15 +1694,46 @@ export default function App() {
         </div>
       )}
 
-      {/* Floating Captures Gallery Popover */}
+      {/* Floating Download & Captures Popover */}
       {showGallery && (
-        <div className="absolute top-1/2 -translate-y-1/2 right-[4.5rem] sm:right-[5rem] z-30 w-64 sm:w-80 max-h-[calc(100vh-5rem)] overflow-y-auto rounded-2xl border border-white/10 bg-zinc-950/90 p-3 backdrop-blur-2xl shadow-2xl">
-          {captures.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-8 text-zinc-500">
-              <Aperture className="h-6 w-6 mb-1.5 opacity-50" />
-            </div>
-          ) : (
-            <div className="space-y-2.5">
+        <div className="fixed top-1/2 -translate-y-1/2 right-[4.25rem] sm:right-[5rem] z-40 w-64 sm:w-80 max-h-[calc(100dvh-10rem)] overflow-y-auto rounded-2xl border border-white/10 bg-zinc-950/90 p-3 backdrop-blur-2xl shadow-2xl space-y-3">
+          {/* Quick Direct Download Buttons for Current Converted Output */}
+          <div className="grid grid-cols-3 gap-1.5">
+            <button
+              onClick={handleDownloadPng}
+              disabled={isProcessing}
+              title="Download Current PNG"
+              aria-label="Download Current PNG"
+              className="flex items-center justify-center rounded-xl border border-white/15 bg-white/5 py-2 text-zinc-200 hover:bg-white/15 transition"
+            >
+              <Aperture className="h-4 w-4" />
+            </button>
+            <button
+              onClick={isRecording ? stopRecording : startRecording}
+              disabled={isProcessing}
+              title={isRecording ? 'Stop Recording Video' : 'Record & Download Video'}
+              aria-label={isRecording ? 'Stop Recording Video' : 'Record & Download Video'}
+              className={`flex items-center justify-center rounded-xl border py-2 transition ${
+                isRecording
+                  ? 'border-rose-500 bg-rose-500/25 text-rose-300'
+                  : 'border-white/15 bg-white/5 text-zinc-200 hover:bg-white/15'
+              }`}
+            >
+              <Film className="h-4 w-4" />
+            </button>
+            <button
+              onClick={handleDownloadTxt}
+              disabled={isProcessing}
+              title="Download .TXT"
+              aria-label="Download .TXT"
+              className="flex items-center justify-center rounded-xl border border-white/15 bg-white/5 py-2 text-zinc-200 hover:bg-white/15 transition"
+            >
+              <FileText className="h-4 w-4" />
+            </button>
+          </div>
+
+          {captures.length > 0 && (
+            <div className="border-t border-white/10 pt-2.5 space-y-2">
               <div className="flex justify-end">
                 <button
                   onClick={() => {
@@ -1762,11 +1798,11 @@ export default function App() {
         </div>
       )}
 
-      {/* Bottom Floating Studio Dock (Proper Icon-Only Photo & Video Shutter Controls) */}
-      <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2.5 w-full max-w-md px-4 pointer-events-none">
+      {/* Always-Visible Bottom Camera Shutter Dock (Fixed to visible viewport!) */}
+      <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex flex-col items-center gap-2 w-full max-w-xs px-4 pointer-events-none">
         {/* Slim Scrubber for Multi-Frame Videos */}
         {mediaInfo.frameCount > 1 && !isCameraActive && (
-          <div className="pointer-events-auto flex w-full max-w-xs items-center gap-2.5 rounded-full border border-white/10 bg-zinc-950/70 px-3.5 py-1.5 backdrop-blur-xl">
+          <div className="pointer-events-auto flex w-full items-center gap-2 rounded-full border border-white/10 bg-zinc-950/75 px-3 py-1.5 backdrop-blur-xl">
             <input
               type="range"
               min="0"
@@ -1779,8 +1815,8 @@ export default function App() {
           </div>
         )}
 
-        {/* Primary Camera Shutter Pill */}
-        <div className="pointer-events-auto flex items-center gap-4 rounded-full border border-white/15 bg-zinc-950/75 px-5 py-2.5 backdrop-blur-2xl shadow-2xl">
+        {/* Primary Photo & Video Shutter Pill */}
+        <div className="pointer-events-auto flex items-center gap-4 rounded-full border border-white/15 bg-zinc-950/85 px-5 py-2 backdrop-blur-2xl shadow-2xl">
           {/* Play / Pause */}
           <button
             onClick={() => setIsPlaying((p) => !p)}
@@ -1792,7 +1828,7 @@ export default function App() {
             {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 translate-x-0.5" />}
           </button>
 
-          {/* Proper Photo Shutter Button (Concentric White Ring) */}
+          {/* Click Photo Shutter Button (White Ring) */}
           <button
             onClick={handleClickPhoto}
             disabled={isProcessing}
@@ -1803,7 +1839,7 @@ export default function App() {
             <span className="h-8 w-8 rounded-full bg-white group-hover:scale-95 transition-transform" />
           </button>
 
-          {/* Proper Video Record Button (Red Dot -> Red Stop Square) */}
+          {/* Record Video Button (Red Dot -> Stop Square) */}
           <button
             onClick={isRecording ? stopRecording : startRecording}
             disabled={isProcessing}
@@ -1824,9 +1860,9 @@ export default function App() {
         </div>
       </div>
 
-      {/* Camera Error Banner (only if camera fails) */}
+      {/* Camera Error Banner */}
       {camError && (
-        <div className="absolute bottom-24 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 rounded-full border border-rose-500/40 bg-zinc-950/90 px-4 py-2 text-xs text-rose-300 backdrop-blur-xl shadow-xl">
+        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 rounded-full border border-rose-500/40 bg-zinc-950/90 px-4 py-2 text-xs text-rose-300 backdrop-blur-xl shadow-xl">
           <span>{camError}</span>
           <button
             onClick={() => setCamError(null)}
@@ -1840,7 +1876,7 @@ export default function App() {
 
       {/* Minimal Toast */}
       {toast && (
-        <div className="pointer-events-none absolute top-16 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1.5 rounded-full border border-white/15 bg-zinc-950/90 px-3.5 py-1.5 text-xs text-white shadow-xl backdrop-blur-xl">
+        <div className="pointer-events-none fixed top-12 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1.5 rounded-full border border-white/15 bg-zinc-950/90 px-3.5 py-1.5 text-xs text-white shadow-xl backdrop-blur-xl">
           <Check className="h-3.5 w-3.5 text-emerald-400" />
           <span>{toast}</span>
         </div>
